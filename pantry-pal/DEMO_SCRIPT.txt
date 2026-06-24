@@ -1,0 +1,33 @@
+[0:00 — HOOK]
+Hello everyone. Have you ever opened your fridge, looked at a random assortment of ingredients, and wondered what on earth you could make with them—only to end up ordering takeout while those ingredients slowly went to waste? Or maybe you went to the grocery store but realized you couldn't remember if you already had eggs or flour at home? Today, I want to show you PantryPal, an intelligent assistant designed to solve exactly these issues.
+
+[0:20 — WHAT IT IS]
+PantryPal is a multi-agent AI application built using the Google Agent Development Kit and Model Context Protocol. It fits into the Concierge Agents track, serving as a smart digital assistant for home economics, cooking planning, and inventory tracking. It knows what you have in stock, adds missing items to your shopping list, suggests meals, and does all this under a rigorous security layer.
+
+[0:40 — SHOW THE BANNER]
+(show assets/cover_page_banner.png)
+As you can see from our cover banner, PantryPal is built to make pantry coordination simple, automated, and secure. Let's look at how the entire system is structured under the hood.
+
+[1:00 — ARCHITECTURE]
+(show assets/architecture_diagram.png)
+When a user types a query, it enters through the START node and immediately hits our Security Checkpoint. If it fails security, it goes straight to the Security Error Node to abort execution. If it passes, it moves to the Orchestrator Node. The Orchestrator acts as our central brain, deciding whether to route the request to the Recipe Planner Agent or the Inventory Manager Agent. If a user asks to clear the lists, the Orchestrator routes to the Human-in-the-loop Approval Node, prompting the user for confirmation. Underneath, both the Recipe Planner and Inventory Manager communicate with our local MCP Server to read and update our pantry data.
+
+[2:00 — LIVE DEMO]
+(switch to playground at localhost:18081)
+Let's see it in action in the playground.
+(pause)
+First, I will ask: "What can I cook with the ingredients I have?"
+Notice how the logs show the request passing the Security Checkpoint and hitting the Recipe Planner. The Recipe Planner queries our MCP Server to fetch the items in pantry.json, and suggests a recipe based on what's available, listing which ingredients are missing.
+(pause)
+Next, let's update our inventory. I will type: "Add 2 liters of milk to my pantry."
+The Orchestrator routes this to the Inventory Manager, which calls the add_pantry_ingredient tool. We get a success message, and if we check pantry.json, the milk is successfully recorded.
+(pause)
+Finally, let's test our human confirmation. I will type: "Clear my pantry."
+See how the system interrupts and asks: "Are you sure you want to clear all your pantry and grocery list data? Please reply 'yes' to confirm."
+If I reply "yes", the lists are wiped. If I say "no", the action is cancelled. This prevents any accidental data loss!
+
+[3:00 — SECURITY & MCP]
+PantryPal's security checkpoint actively scrubs emails and phone numbers, and instantly flags prompt injections. It also restricts queries to cooking and food-related topics so the agent is never hijacked for unrelated activities. By using the Model Context Protocol, the agents don't have to carry complex file-reading code—they simply request standard tools over stdio to fetch or modify data.
+
+[3:30 — IMPACT / CLOSE]
+In summary, PantryPal is more than a simple chatbot. It is a secure, context-aware digital chef and inventory manager that minimizes food waste, simplifies shopping, and provides a template for building secure agents that interact with local databases. Thanks for watching!
